@@ -1,0 +1,98 @@
+{
+  "name": "Be In 21st Century - Content Pipeline",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:webhook",
+      "version": 1,
+      "parameters": {
+        "webhookId": "custom_telegram_webhook_inbound"
+      },
+      "metadata": {
+        "label": "Private Telegram Bot Inbound Link Gate"
+      },
+      "description": "Receives Instagram Reel or YouTube link sent from the authorized user ID."
+    },
+    {
+      "id": 2,
+      "module": "http:make-a-request",
+      "version": 1,
+      "parameters": {
+        "url": "https://api.apify.com/v2/actor-tasks/youtube-or-instagram-scraper/run-sync-get-dataset-items",
+        "method": "POST",
+        "headers": [
+          {
+            "name": "Authorization",
+            "value": "Bearer {{apify_api_token}}"
+          }
+        ],
+        "body": "{\n  \"directUrls\": [\"{{1.message.text}}\"],\n  \"downloadSubtitles\": true\n}"
+      },
+      "metadata": {
+        "label": "Video Scraper (Apify / RapidAPI)"
+      },
+      "description": "Extracts transcript/text content from the provided video URL."
+    },
+    {
+      "id": 3,
+      "module": "openai:create-chat-completion",
+      "version": 1,
+      "parameters": {
+        "model": "gpt-4o",
+        "messages": [
+          {
+            "role": "system",
+            "content": "You are 'Startup Things AI' / '21st Century Mentor' living in Uzbekistan. Your identity is a sharp tech mentor. Translate and summarize global tech/business videos into conversational, high-energy Uzbek. Inject modern tech slang (MVP, SaaS, Freelance, B2B, Pitch Deck, Monetizatsiya, Networking). Add a slightly polarizing question at the end to trigger comments."
+          },
+          {
+            "role": "user",
+            "content": "Original video text content:\n{{2.body.transcript}}\n\nPlease format in Uzbek."
+          }
+        ]
+      },
+      "metadata": {
+        "label": "AI Transform (Uzbek Persona Summary)"
+      },
+      "description": "Processes the video transcript and crafts the localized summary following the persona guidelines."
+    },
+    {
+      "id": 4,
+      "module": "telegram:send-message",
+      "version": 1,
+      "parameters": {
+        "chat_id": "{{environment.TELEGRAM_CHANNEL_ID}}",
+        "text": "{{3.choices[0].message.content}}"
+      },
+      "metadata": {
+        "label": "Telegram Public Channel Publisher"
+      },
+      "description": "Publishes the Uzbek summary to the public channel, returning the post message_id."
+    },
+    {
+      "id": 5,
+      "module": "openai:create-embeddings",
+      "version": 1,
+      "parameters": {
+        "model": "text-embedding-3-small",
+        "input": "{{3.choices[0].message.content}}"
+      },
+      "metadata": {
+        "label": "Generate Text Embedding (1536d)"
+      },
+      "description": "Calculates the mathematical vector representation of the generated summary."
+    },
+    {
+      "id": 6,
+      "module": "postgres:run-sql-query",
+      "version": 1,
+      "parameters": {
+        "connection": "supabase_postgresql_connection",
+        "query": "INSERT INTO posts (post_id, original_url, title, uzbek_summary, embedding) VALUES ({{4.message_id}}, '{{1.message.text}}', '{{3.choices[0].message.content[0:50]}}...', '{{3.choices[0].message.content}}', '{{5.data[0].embedding}}') ON CONFLICT (post_id) DO NOTHING;"
+      },
+      "metadata": {
+        "label": "Store Post & Vector in Supabase"
+      },
+      "description": "Saves the text, the post_id (Telegram message ID), and the embedding vector to the PostgreSQL database."
+    }
+  ]
+}

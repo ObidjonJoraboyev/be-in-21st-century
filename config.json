@@ -1,0 +1,15 @@
+{
+  "affiliate_links": {
+    "notion": "https://notion.grsm.io/21st-century-uz",
+    "chatgpt": "https://openai.com/chatgpt-plus-affiliate-uz",
+    "gpt": "https://openai.com/chatgpt-plus-affiliate-uz",
+    "hosting": "https://hostinger.com/21st-century-uz",
+    "cursor": "https://cursor.com/affiliate-uz",
+    "make": "https://www.make.com/en/register?pc=21st-century-uz"
+  },
+  "sponsorship_settings": {
+    "default_sponsor_text": "Homiymiz: Jidu Academy - Zamonaviy kasblar va texnologiyalarni o'rganish markazi.",
+    "inject_probability": 0.3
+  },
+  "disclaimer_text": "Eslatma: Ushbu ma'lumotlar faqatgina tanishuv va ma'rifiy maqsadlarda berilgan bo'lib, yuridik yoki moliyaviy maslahat hisoblanmaydi. Moliyaviy masalalarda mutaxassislarga murojaat qiling."
+}

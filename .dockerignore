@@ -1,0 +1,11 @@
+venv/
+.venv/
+.env
+.idea/
+.pytest_cache/
+__pycache__/
+*.pyc
+.git/
+.gitignore
+media_kit_report.pdf
+.DS_Store
