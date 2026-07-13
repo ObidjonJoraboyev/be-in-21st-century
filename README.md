@@ -115,8 +115,9 @@ be_in_21st_century/
 │   ├── config.py           # Configuration loading & validation
 │   ├── database.py         # Supabase connection & vector cosine-search
 │   ├── persona.py          # Prompt engineering, affiliate & disclaimer injection
+│   ├── pipeline.py         # Content extraction, summarization & publishing
 │   ├── rate_limiter.py     # Sliding window rate limiter
-│   └── main.py             # Telegram Comments Bot daemon entrypoint
+│   └── main.py             # Telegram Bot daemon entrypoint
 ├── content/
 │   ├── sources/            # Raw content inputs
 │   ├── drafts/             # Work-in-progress posts
@@ -347,9 +348,23 @@ Import `make/blueprint.json` as a new scenario and configure the webhook, Apify,
 
 ---
 
-## Summarizing content (YouTube, Instagram, books)
+## Summarizing content (YouTube, Instagram, Telegram, books)
 
-The CLI script lets you summarize any content and publish it to the channel:
+### Via Telegram bot (recommended)
+
+Just send a link or forward a post directly to the bot in private chat:
+
+- **YouTube link** — bot transcript oladi va summarize qiladi
+- **Instagram reel/post link** — caption va tavsifni oladi
+- **Telegram post link** (t.me/channel/123) — post matnini oladi
+- **Forward** — boshqa kanaldan postni forward qiling, bot matnini ishlatadi
+- **Oddiy matn** — kitob parchasi yoki maqolani to'g'ridan-to'g'ri yozing
+
+Bot avtomatik: kontent oladi -> o'zbek tilida summarize qiladi -> kanalga post qiladi -> DB'ga saqlaydi.
+
+Admin buyruqlari: `/help`, `/stats`
+
+### Via CLI script
 
 ```bash
 # YouTube video
@@ -357,6 +372,9 @@ python3 scripts/summarize.py "https://www.youtube.com/watch?v=VIDEO_ID"
 
 # Instagram post or reel
 python3 scripts/summarize.py "https://www.instagram.com/reel/SHORTCODE/"
+
+# Telegram post
+python3 scripts/summarize.py "https://t.me/channel_name/123"
 
 # Book chapter or article from a text file
 python3 scripts/summarize.py --file content/sources/book_chapter.txt
@@ -370,8 +388,6 @@ python3 scripts/summarize.py --dry-run "https://youtu.be/VIDEO_ID"
 # Summarize but don't post to Telegram
 python3 scripts/summarize.py --no-publish "https://youtu.be/VIDEO_ID"
 ```
-
-The script extracts the content, summarizes it in Uzbek using your configured LLM, publishes to the Telegram channel, and stores the post + embedding in the database.
 
 ---
 
