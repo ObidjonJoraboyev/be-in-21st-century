@@ -122,6 +122,7 @@ be_in_21st_century/
 │   ├── drafts/             # Work-in-progress posts
 │   └── templates/          # Post format templates
 ├── scripts/
+│   ├── summarize.py        # CLI: YouTube/Instagram/text summarizer + publisher
 │   └── generate_media_kit.py  # PDF advertiser performance report compiler
 └── tests/
     └── test_bot.py         # Unit tests
@@ -343,6 +344,34 @@ If you use Make.com for automation, the scenario can:
 - Store the result in PostgreSQL
 
 Import `make/blueprint.json` as a new scenario and configure the webhook, Apify, OpenAI, and Supabase connections.
+
+---
+
+## Summarizing content (YouTube, Instagram, books)
+
+The CLI script lets you summarize any content and publish it to the channel:
+
+```bash
+# YouTube video
+python3 scripts/summarize.py "https://www.youtube.com/watch?v=VIDEO_ID"
+
+# Instagram post or reel
+python3 scripts/summarize.py "https://www.instagram.com/reel/SHORTCODE/"
+
+# Book chapter or article from a text file
+python3 scripts/summarize.py --file content/sources/book_chapter.txt
+
+# Paste raw text directly
+python3 scripts/summarize.py --text "Your text content here..."
+
+# Preview without publishing (dry run)
+python3 scripts/summarize.py --dry-run "https://youtu.be/VIDEO_ID"
+
+# Summarize but don't post to Telegram
+python3 scripts/summarize.py --no-publish "https://youtu.be/VIDEO_ID"
+```
+
+The script extracts the content, summarizes it in Uzbek using your configured LLM, publishes to the Telegram channel, and stores the post + embedding in the database.
 
 ---
 
